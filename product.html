@@ -102,17 +102,16 @@
     <span class="navbar-select-label">選擇商品，直接跳轉：</span>
     <select class="navbar-select" id="navSelect" onchange="if(this.value) window.location.href=this.value">
       <option value="">── 請選擇商品 ──</option>
-      <option value="product.html?id=1">① Electrolux 伊萊克斯 300系列無線吸塵器</option>
-      <option value="product.html?id=2">② KINYO 電子遙控直立循環電風扇 ACF-1138</option>
-      <option value="product.html?id=3">③ LG CordZero R5 濕拖掃地機器人</option>
-      <option value="product.html?id=4">④ 三星 Soundbar HW-B650F 3.1聲道</option>
-      <option value="product.html?id=5">⑤ Panasonic 大容量集塵吸塵器 MC-SBM20</option>
-      <option value="product.html?id=6">⑥ 象印日製10人份IH豪熱沸騰微電腦電子鍋</option>
-          <option value="product.html?id=7">⑦ PANASONIC 24L燒烤微波爐</option>
-      <option value="product.html?id=8">⑧ 飛利浦 1+1雙研磨美式咖啡機</option>
-      <option value="product.html?id=9">⑨ PANASONIC 32L全平面機械式電烤箱</option>
-      <option value="product.html?id=10">⑩ 飛利浦 飛利浦Sonicare舒適清潔音波電動牙刷</option>
-      <option value="product.html?id=11">(11) electrolux 伊萊克斯 500 輕量無線吸塵器</option>
+      <option value="product.html?id=2">① KINYO 電子遙控直立循環電風扇 ACF-1138</option>
+      <option value="product.html?id=3">② LG CordZero R5 濕拖掃地機器人</option>
+      <option value="product.html?id=4">③ 三星 Soundbar HW-B650F 3.1聲道</option>
+      <option value="product.html?id=5">④ Panasonic 大容量集塵吸塵器 MC-SBM20</option>
+      <option value="product.html?id=6">⑤ 象印日製10人份IH豪熱沸騰微電腦電子鍋</option>
+          <option value="product.html?id=7">⑥ PANASONIC 24L燒烤微波爐</option>
+      <option value="product.html?id=8">⑦ 飛利浦 1+1雙研磨美式咖啡機</option>
+      <option value="product.html?id=9">⑧ PANASONIC 32L全平面機械式電烤箱</option>
+      <option value="product.html?id=10">⑨ 飛利浦 飛利浦Sonicare舒適清潔音波電動牙刷</option>
+      <option value="product.html?id=11">⑩ electrolux 伊萊克斯 500 輕量無線吸塵器</option>
 </select>
   </div>
 </nav>
@@ -174,61 +173,6 @@
 //  修改商品：找到對應的 id，直接改值
 // ════════════════════════════════════════════════════════
 const PRODUCTS = [
-
-  // ── 商品 1：Electrolux 無線吸塵器 ──────────────────
-  {
-    id: 1,
-    brand:      'Electrolux 伊萊克斯',
-    title1:     '極適家居300無線吸塵器',
-    title2:     '鎢鐵灰 EFP31312',
-    model:      '型號：EFP31312 ／ BSMI：R33428',
-    breadcrumb: 'Electrolux 300系列 EFP31312 無線吸塵器',
-    priceSale:  '5,900',
-    priceOrig:  '',
-    imgFolder:  '1',
-    imgFiles:   ['1.jpg','2.avif','3.avif','4.avif','5.avif','6.avif'],
-    points: [
-      '長效持久續航力（低速 40 分鐘）',
-      '強效氣旋分離技術、99% 高效集塵去污',
-      '免碰髒污瞬速倒塵設計',
-      '無負擔輕盈手感（主機僅 1.4 kg）',
-      '附多功能配件與壁掛架',
-      'HEPA 等級可水洗濾網',
-    ],
-    chips: [
-      { val:'40 min', key:'低速續航' },
-      { val:'0.5 L',  key:'集塵容量' },
-      { val:'2.42 kg',key:'整機重量' },
-    ],
-    featCards: [
-      { icon:'⚡', title:'長效持久續航力' },
-      { icon:'🌀', title:'強效氣旋分離技術' },
-      { icon:'🗑️',title:'免碰髒污瞬速倒塵' },
-      { icon:'🪶', title:'無負擔輕盈手感' },
-      { icon:'✨', title:'99% 高效集塵去污' },
-      { icon:'🔧', title:'附多功能配件與壁掛架' },
-    ],
-    featH4: '無線吸塵器 規格一覽',
-    featSpecs: [
-      '集塵方式：集塵盒（0.5 L）',
-      '電壓：21.6 V',
-      '最大運轉音量：≤ 80 dB',
-      '馬達功率：150 W',
-      '電池類型低速運轉使用時間：40 分鐘',
-      '高速運轉使用時間：16 分鐘',
-      '充電時間：300 分鐘',
-      '吸力段數：2 段數',
-      '電池電量指示燈：有',
-      '濾網類型：HEPA 等級可水洗濾網',
-    ],
-    specRows: [
-      { th:'品牌名稱', td:'Electrolux 伊萊克斯', link:true },
-      { th:'類型',     td:'無線、HEPA濾網、手持/直立' },
-      { th:'適用於',   td:'石材、大理石、磁磚、木地板、乾式專用' },
-      { th:'配件',     td:'2合1縫隙/毛刷吸頭, 纖維布料吸頭, 壁掛架套件' },
-    ],
-    specDetail: '·輕盈手感、續航力持久強效氣旋分離技術\n·高效集塵去污、免碰髒污瞬速倒塵\n·附多功能配件與壁掛架\n·型號:EFP31312\n·機體尺寸:約寬25x深22.2x高112.8cm\n·重量:2.42kg(手持主機1.4kg)\n·集塵盒容量:約0.5L',
-  },
 
   // ── 商品 2：KINYO 電風扇 ──────────────────────────
   {
