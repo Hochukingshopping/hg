@@ -2323,5 +2323,7 @@ document.addEventListener('visibilitychange', () => document.hidden ? stop() : s
   setInterval(() => { if (stale() && Date.now() - lastAct > IDLE) reload(); }, 60 * 1000);
 })();
 </script>
+<!-- 冬天企鵝（要拿掉就刪這行，說明在 js/winter-penguin.js） -->
+<script src="js/winter-penguin.js" defer></script>
 </body>
 </html>
