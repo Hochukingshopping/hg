@@ -3,7 +3,7 @@
 
    時間一律用台北時間（UTC+8），不看客人電腦的時區：
      - 現在 ～ 2026/12/31 23:59:59：首頁上方顯示 3D 字「倒數計時 迎接2027」，
-       下面一行即時倒數（還有幾天 時:分:秒）。
+       下面一行即時倒數（距離 2027 還有幾天幾小時幾分幾秒）。
      - 2027/1/1 00:00 ～ 1/4 23:59:59：字改成「2027 Happy New Year」，
        每次打開網頁放約 12 秒煙火；點新年字可再放一次。
        網頁開著跨過午夜時，會當場換字並放煙火。
@@ -117,8 +117,8 @@
     var left = Math.ceil((NEW_YEAR - t) / 1000);
     var d = Math.floor(left / 86400), h = Math.floor(left % 86400 / 3600),
         m = Math.floor(left % 3600 / 60), s = left % 60;
-    sub.innerHTML = '還有 ' + (d > 0 ? '<b>' + d + '</b> 天 ' : '') +
-      '<b>' + pad(h) + ':' + pad(m) + ':' + pad(s) + '</b>';
+    sub.innerHTML = '距離 2027 還有 ' + (d > 0 ? '<b>' + d + '</b> 天 ' : '') +
+      '<b>' + pad(h) + '</b> 小時 <b>' + pad(m) + '</b> 分 <b>' + pad(s) + '</b> 秒';
   }
 
   function teardown() {
@@ -238,7 +238,8 @@
       tick();
       if (band) timer = setInterval(tick, 1000);
     },
-    fire: function (sec) { fireworks(sec || FIRE_SECONDS); }
+    fire: function (sec) { fireworks(sec || FIRE_SECONDS); },
+    now: now
   };
 
   function start() {
