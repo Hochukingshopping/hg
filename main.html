@@ -2364,17 +2364,13 @@ function renderOnce() {
    減少動態模式下平常不跑迴圈，只在拖曳/回彈期間跑，回彈完成就停。 */
 /* 效能設定
    IDLE_FPS：沒拖曳時每秒畫幾張（自動慢慢轉，25 張看不出差別）；拖曳或回彈中改為全速，手感不變
-   IDLE_PAUSE_MS：多久沒有任何操作就暫停 3D（滑鼠移動、捲動、點擊、按鍵、觸控都算操作） */
+   2026-12-28 拿掉「20 秒沒操作就暫停」：它會讓七款輪轉停在半路、要手動才繼續。
+   現在只有 3D 區捲出畫面、或分頁切到背景時才暫停（下面的 IntersectionObserver 與 visibilitychange），回來就自動繼續。 */
 const IDLE_FPS = 25, FRAME_MS = 1000 / IDLE_FPS;
-const IDLE_PAUSE_MS = 20000;
-let running = false, visible = true, lastFrame = 0, idlePaused = false;
-let lastInteract = performance.now();
+let running = false, visible = true, lastFrame = 0;
 function loop(now) {
   if (!running) return;
   const active = drag.active || !springSettled() || swap.on;   // 換手機轉圈中也全速，轉起來才順
-  if (!active && now - lastInteract > IDLE_PAUSE_MS) {   // 太久沒操作：停在目前角度
-    running = false; idlePaused = true; return;
-  }
   if (active || now - lastFrame >= FRAME_MS) {
     // 對齊 40ms 節拍（60Hz 螢幕上會是 33/50ms 交替，平均剛好 25 張/秒）
     lastFrame = active ? now : now - ((now - lastFrame) % FRAME_MS);
@@ -2390,13 +2386,7 @@ function start() {
   lastFrame = 0;
   running = true; requestAnimationFrame(loop);
 }
-/* 有任何操作就記錄時間；如果 3D 因閒置暫停，立刻恢復 */
-['pointermove', 'pointerdown', 'wheel', 'scroll', 'keydown', 'touchstart'].forEach(ev =>
-  addEventListener(ev, () => {
-    lastInteract = performance.now();
-    if (idlePaused) { idlePaused = false; start(); }
-  }, { passive: true }));
-function kick() { lastInteract = performance.now(); idlePaused = false; start(); }
+function kick() { start(); }
 function stop() { running = false; }
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? start() : stop(); }).observe(hero);
 document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
