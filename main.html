@@ -1009,7 +1009,7 @@
   <!-- ══ HERO：全螢幕 3D ══ -->
   <section class="hero" id="hero">
     <div class="hero-glow" aria-hidden="true"></div>
-    <canvas class="hero-canvas" id="phoneCanvas" aria-label="iPhone 18 Pro Max 與 Galaxy S26 Ultra 3D 模型，兩款輪流旋轉展示背面"></canvas>
+    <canvas class="hero-canvas" id="phoneCanvas" aria-label="iPhone 18 Pro Max、Galaxy S26 Ultra、Galaxy Z Fold8、OPPO Reno16、Apple Watch Series 12、AirPods 5、Galaxy Buds4 3D 模型，七款輪流旋轉展示"></canvas>
     <div class="hero-loading" aria-hidden="true">載入 3D 中<div class="bar"><i id="loadBar"></i></div></div>
     <div class="hero-vignette" aria-hidden="true"></div>
 
@@ -1047,7 +1047,7 @@
 
     <div class="hero-under">
       <div class="hero-hint" aria-hidden="true"><i class="ph ph-hand-grabbing"></i> 拖曳旋轉</div>
-      <p class="hero-disclaimer">本網站與 Apple Inc.、Samsung 無任何官方關聯，iPhone 為 Apple Inc. 之註冊商標，Galaxy 為 Samsung Electronics 之註冊商標。</p>
+      <p class="hero-disclaimer">本網站與 Apple Inc.、Samsung、OPPO 無任何官方關聯，iPhone、Apple Watch、AirPods 為 Apple Inc. 之註冊商標，Galaxy 為 Samsung Electronics 之註冊商標，OPPO、Reno 為 OPPO 之商標。</p>
     </div>
   </section>
 
@@ -1228,7 +1228,7 @@
   <div class="wrap footer-credit">
     3D 模型 <a href="https://sketchfab.com/3d-models/iphone-18-pro-max-high-quality-3d-model-5e40716caa274a789de5b17798ee2e78" target="_blank" rel="noopener">iPhone 18 Pro Max</a>
     by <a href="https://sketchfab.com/Riju.mandal" target="_blank" rel="noopener">Pro Animator</a>,
-    <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>，已修改；Galaxy S26 Ultra 為本站自繪近似造型
+    <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>，已修改；Galaxy S26 Ultra、Galaxy Z Fold8、OPPO Reno16、Apple Watch Series 12、AirPods 5、Galaxy Buds4 為本站自繪近似造型
     <br>本站使用 Google Analytics 等工具統計匿名瀏覽數據（如點擊、停留區塊），用於改善網站內容，不蒐集姓名、電話等個人資料。
   </div>
 </footer>
@@ -1944,6 +1944,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { buildGalaxyS26U } from './js/galaxy-s26u.js';   // S26 Ultra：本站自繪近似造型（js/galaxy-s26u.js）
+// 其他五款（Z Fold8、Reno16、Apple Watch、AirPods 5、Buds4）：本站自繪近似造型，外觀依據寫在 js/rotation-products.js 開頭
+import { buildFold8, buildReno16, buildWatch12, buildAirPods5, buildBuds4 } from './js/rotation-products.js';
 
 window.__hg3dStarted = true;   // 走到這裡代表 three.js 已從 CDN 載入成功
 /* 3D 模型獨立成檔案：與 main.html 同層的 models/iphone18.glb（約 2.3MB，瀏覽器會快取）
@@ -2003,8 +2005,9 @@ scene.add(rig);
 const TARGET_H = 16;             // 手機在場景中的高度（單位）
 let modelH = TARGET_H, modelW = TARGET_H * 0.48;
 
-/* ---------- 兩款手機輪流展示 ----------
-   SHOW_SEC：每款停留幾秒；SWAP_SEC：換手機時快速轉一圈的秒數，轉到側面最薄的那一刻換成另一支 */
+/* ---------- 七款產品輪流展示 ----------
+   順序：iPhone 18 → S26 Ultra → Z Fold8 → Reno16 → Apple Watch → AirPods 5 → Buds4，再回到 iPhone 18
+   SHOW_SEC：每款停留幾秒；SWAP_SEC：換產品時快速轉一圈的秒數，轉到側面最薄的那一刻換成下一款 */
 const SHOW_SEC = 7, SWAP_SEC = 1.3;
 const phones = [];               // 已準備好的手機（每支是一個 pivot Group）
 let current = 0;                 // 目前顯示第幾支
@@ -2015,20 +2018,40 @@ function addPhone(pivot) {
   phones.push(pivot);
   rig.add(pivot);
 }
-/* 把模型置中、縮放到固定高度後包成 pivot（模型背面都朝 +Z） */
-function fitPhone(model) {
+/* 把模型置中、縮放後包成 pivot（展示面都朝 +Z）
+   h：在場景中的高度；limitW：寬度不超過 MAX_W（手錶、耳機、Fold8 這類比較寬的，
+   限制寬度後手機版的版面就不會因為它們而把所有產品縮小） */
+const MAX_W = TARGET_H * 0.48;
+function fitPhone(model, h = TARGET_H, limitW = false) {
   const box = new THREE.Box3().setFromObject(model);
   const size = box.getSize(new THREE.Vector3());
   const center = box.getCenter(new THREE.Vector3());
   model.position.sub(center);
   const pivot = new THREE.Group();
   pivot.add(model);
-  pivot.scale.setScalar(TARGET_H / size.y);
+  let s = h / size.y;
+  if (limitW) s = Math.min(s, MAX_W / size.x);
+  pivot.scale.setScalar(s);
   modelH = TARGET_H;
-  modelW = Math.max(modelW, size.x * (TARGET_H / size.y));
+  modelW = Math.max(modelW, size.x * s);
   return pivot;
 }
 const galaxyPivot = fitPhone(buildGalaxyS26U(THREE));
+/* 其他五款：程式畫的，不用下載檔案；萬一某一款出錯就跳過，不影響其他款 */
+const extraPivots = [
+  [buildFold8, 12.2, true],      // Galaxy Z Fold8（摺疊後比一般手機矮、寬）
+  [buildReno16, TARGET_H, true], // OPPO Reno16（含側鍵略寬，限制寬度）
+  [buildWatch12, 15, true],      // Apple Watch Series 12（含整圈錶帶的高度）
+  [buildAirPods5, 13, true],     // AirPods 5（充電盒＋兩支耳機）
+  [buildBuds4, 13, true],        // Galaxy Buds4（充電盒＋兩支耳機）
+].flatMap(([build, h, limitW]) => {
+  try { return [fitPhone(build(THREE), h, limitW)]; }
+  catch (e) { console.error('[3D] 產品模型建立失敗', build.name, e); return []; }
+});
+function addOthers() {
+  addPhone(galaxyPivot);
+  extraPivots.forEach(addPhone);
+}
 
 const loader = new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder);
@@ -2045,8 +2068,8 @@ function showError(msg) {
   const el = hero.querySelector('.hero-loading');
   el.textContent = '3D 載入失敗：' + msg;
   window.hgTrack?.('hero_3d_error', { reason: String(msg).slice(0, 100) });
-  // iPhone 模型讀不到時，至少顯示 S26 Ultra（它是程式畫的，不需要下載檔案）
-  if (!phones.length) { addPhone(galaxyPivot); setReady(); }
+  // iPhone 模型讀不到時，至少顯示其他六款（都是程式畫的，不需要下載檔案）
+  if (!phones.length) { addOthers(); setReady(); }
 }
 function setReady() {
   resize();
@@ -2103,9 +2126,9 @@ function onModel(gltf) {
   drop.forEach(o => o.parent.remove(o));
 
   // 置中並縮放到固定高度；此模型背面原本就朝 +Z（朝向鏡頭）
-  // 先顯示 iPhone 18，再輪到 S26 Ultra
+  // 先顯示 iPhone 18，再依序輪到其他六款
   addPhone(fitPhone(model));
-  addPhone(galaxyPivot);
+  addOthers();
   setReady();
 }
 loadModel();
