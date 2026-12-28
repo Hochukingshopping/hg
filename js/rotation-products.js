@@ -10,9 +10,9 @@
       背面左上圓角方形凸台：左邊上下兩顆大鏡頭（主鏡頭、3.5 倍長焦），右上小的超廣角、右中閃光燈；
       霧面金屬中框；背面有「3D 夢幻星球」圖樣（這裡只畫淡淡的星球與光環示意）。
    3. Apple Watch Series 12 GPS 46mm 太空灰色鋁金屬錶殼＋海軍藍色運動型錶帶 M/L：
-      Apple 規格頁 46 × 40 × 9.7 mm；錶殼與錶帶組合依好市多台灣商品頁的規格選項。
+      Apple 規格頁 46 × 40 × 9.7 mm；錶殼與錶帶組合依好市多台灣商品頁的規格選項（2026-12-28 查 Apple 台灣官網未列海軍藍色運動型錶帶）。
    4. AirPods 5（無線充電盒版，Apple 官網兩款都有主動降噪）：Apple 規格頁充電盒 46.2 × 50.1 × 21.2 mm、
-      耳機 30.2 × 18.3 × 18.1 mm；外型照 Apple 支援頁技術規格的官方產品圖（打開的充電盒＋兩支耳機）。
+      耳機 30.2 × 18.3 × 18.1 mm；外型照 Apple 支援頁技術規格的官方產品圖（打開的充電盒＋兩支耳機）；盒底孔位官方未寫，不畫。
    0. iPhone 18 Pro Max 勃根地紅色：Apple 台灣支援頁技術規格 163.4 × 78.0 × 8.75 mm、鋁金屬一體成型設計；
       外型照該頁官方產品圖：背面上方整排橫跨全寬的相機平台，左邊三顆鏡頭排成三角形（左邊上下兩顆、右邊中間一顆），
       平台右側是閃光燈與光學雷達；平台下方是一塊內嵌的玻璃背板。
@@ -415,14 +415,7 @@ export function buildAirPods5(THREE) {
     cav.position.set(side * 12.5, trayH + 0.05, 0);
     group.add(cav);
   }
-  for (let i = -2; i <= 2; i++) {                                               // 底部喇叭孔
-    const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.4, 12), meshMat);
-    hole.position.set(i * 2.2 - 9, -bodyH + 0.05, 0);
-    group.add(hole);
-  }
-  const usb = new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.6, 2.6), meshMat);     // 底部 USB-C
-  usb.position.set(0, -bodyH + 0.1, 0);
-  group.add(usb);
+  /* 盒底的 USB-C 與喇叭孔：Apple 官方規格只寫有 USB-C 和內建揚聲器，沒寫位置（未能確認），所以不畫 */
 
   /* 耳機：柄朝下插在盒裡，頭稍微往外傾 */
   const bud = (side) => {
