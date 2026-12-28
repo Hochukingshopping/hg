@@ -12,7 +12,7 @@
    3. Apple Watch Series 12 GPS 46mm 太空灰色鋁金屬錶殼＋海軍藍色運動型錶帶 M/L：
       Apple 規格頁 46 × 40 × 9.7 mm；錶殼與錶帶組合依好市多台灣商品頁的規格選項。
    4. AirPods 5（無線充電盒版，Apple 官網兩款都有主動降噪）：Apple 規格頁充電盒 46.2 × 50.1 × 21.2 mm、
-      耳機 30.2 × 18.3 × 18.1 mm；白色、充電盒正面有指示燈、底部有喇叭孔與 USB-C。
+      耳機 30.2 × 18.3 × 18.1 mm；外型照 Apple 支援頁技術規格的官方產品圖（打開的充電盒＋兩支耳機）。
    5. Galaxy Buds4 白色：三星官網 耳機 30.5 × 18.3 × 19.3 mm、充電盒 51 × 51 × 28.3 mm；
       耳機柄是金屬片（白色款為銀色），充電盒上蓋是透明的。 */
 
@@ -302,6 +302,10 @@ function arrangeBuds(group, caseObj, caseH, left, right, gapAbove, spread, tilt)
 
 /* =====================================================================
    4. AirPods 5（無線充電盒版）白色
+   造型照 Apple 支援頁「AirPods 5 配備無線充電盒型號 - 技術規格」的官方產品圖（2026-12-28 看過）：
+   充電盒打開、兩支耳機柄朝下插在盒裡；盒身寬略大於高、下緣很圓；
+   盒身與上方托盤交界處有一條銀色鉸鏈，下方正中央一顆綠色指示燈；
+   耳機頭內側有深色橢圓出音網、正面一個小黑點感應器、頂部一道深色細縫。
    ===================================================================== */
 export function buildAirPods5(THREE) {
   const k = kit(THREE), C = AIRPODS_COLORS;
@@ -309,48 +313,60 @@ export function buildAirPods5(THREE) {
   group.name = 'AirPods5';
 
   const bodyMat = k.phys(C.body, 0, 0.28, 'AirPods_body', { clearcoat: 1, clearcoatRoughness: 0.12 });
-  const meshMat = k.std(0x45474b, 0.4, 0.7, 'AirPods_mesh');
-  const silverMat = k.std(0xd0d3d8, 1, 0.22, 'AirPods_silver');
-  const ledMat = k.std(0xffffff, 0, 0.4, 'AirPods_led', { emissive: 0x7dff9a, emissiveIntensity: 0.9 });
-  const lineMat = k.std(0xb9bab8, 0, 0.6, 'AirPods_line');
+  const trayMat = k.phys(0xeeeeec, 0, 0.35, 'AirPods_tray', { clearcoat: 0.6 });
+  const cavityMat = k.std(0xd9dad8, 0, 0.6, 'AirPods_cavity');
+  const meshMat = k.std(0x2f3034, 0.4, 0.7, 'AirPods_mesh');
+  const silverMat = k.std(0xcfd2d6, 1, 0.25, 'AirPods_silver');
+  const ledMat = k.std(0x5dff7a, 0, 0.4, 'AirPods_led', { emissive: 0x39e05a, emissiveIntensity: 1 });
 
-  /* 充電盒 50.1 × 46.2 × 21.2，邊緣很圓 */
-  const CW = 50.1, CH = 46.2, CD = 21.2;
-  const box = new THREE.Group();
-  box.add(new THREE.Mesh(k.block(CW, CH, CD, 15, 7, 32), bodyMat));
-  const split = new THREE.Mesh(new THREE.BoxGeometry(CW - 16, 0.25, 0.2), lineMat);   // 上蓋分界線（正面）
-  split.position.set(0, CH / 2 - 15, CD / 2 + 0.02);
-  box.add(split);
-  const led = new THREE.Mesh(k.disc(0.8, 0.3, 24), ledMat);
-  led.position.set(0, CH / 2 - 20, CD / 2 + 0.05);
-  box.add(led);
-  for (let i = -2; i <= 2; i++) {        // 底部喇叭孔
-    const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.4, 12), meshMat);
-    hole.position.set(i * 2.2 - 9, -CH / 2 + 0.05, 0);
-    box.add(hole);
+  /* 充電盒（官方尺寸 50.1 × 46.2 × 21.2 mm；打開狀態：下方盒身＋上方托盤） */
+  const CW = 50.1, CD = 21.2, bodyH = 33, trayH = 15;
+  const body = new THREE.Mesh(k.block(CW, bodyH, CD, 12, 6, 32), bodyMat);
+  body.position.y = -bodyH / 2;
+  const tray = new THREE.Mesh(k.block(CW - 1.5, trayH + 4, CD - 1, 9, 4.5, 32), trayMat);
+  tray.position.y = trayH / 2 - 2;
+  group.add(body, tray);
+  const hinge = new THREE.Mesh(k.block(24, 3.4, 2.2, 1.2, 0.5, 12), silverMat);   // 銀色鉸鏈
+  hinge.position.set(0, 0.2, CD / 2 - 0.4);
+  const led = new THREE.Mesh(k.disc(0.75, 0.3, 24), ledMat);                    // 綠色指示燈
+  led.position.set(0, -5, CD / 2 + 0.02);
+  group.add(hinge, led);
+  for (const side of [-1, 1]) {                                                 // 托盤上放耳機的凹槽
+    const cav = new THREE.Mesh(new THREE.SphereGeometry(7.5, 32, 16), cavityMat);
+    cav.scale.set(1.1, 0.08, 0.9);
+    cav.position.set(side * 12.5, trayH + 0.05, 0);
+    group.add(cav);
   }
-  const usb = new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.6, 2.6), meshMat);
-  usb.position.set(0, -CH / 2 + 0.1, 0);
-  box.add(usb);
+  for (let i = -2; i <= 2; i++) {                                               // 底部喇叭孔
+    const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.4, 12), meshMat);
+    hole.position.set(i * 2.2 - 9, -bodyH + 0.05, 0);
+    group.add(hole);
+  }
+  const usb = new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.6, 2.6), meshMat);     // 底部 USB-C
+  usb.position.set(0, -bodyH + 0.1, 0);
+  group.add(usb);
 
-  /* 耳機：橢圓頭＋短柄，柄底有銀色接點 */
-  const bud = (mirror) => {
+  /* 耳機：柄朝下插在盒裡，頭稍微往外傾 */
+  const bud = (side) => {
     const g = new THREE.Group();
-    const head = new THREE.Mesh(new THREE.SphereGeometry(8.6, 40, 28), bodyMat);
-    head.scale.set(1, 0.92, 0.95);
-    head.position.y = 8;
-    const grill = onSurface(THREE, new THREE.Mesh(k.disc(2.1, 0.6, 32), meshMat), [0, 8, 0], [mirror * 0.75, 0.05, 0.66], 8.1);   // 出音孔網
-    grill.scale.set(1, 1.3, 1);
-    const stem = new THREE.Mesh(new THREE.CapsuleGeometry(2.6, 15, 8, 20), bodyMat);
-    stem.position.set(mirror * -1.2, -6.5, -1);
-    stem.rotation.z = mirror * -0.08;
-    const tip = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.3, 1.6, 24), silverMat);
-    tip.position.set(mirror * -1.85, -15.2, -1);
-    tip.rotation.z = mirror * -0.08;
-    g.add(head, grill, stem, tip);
+    const stem = new THREE.Mesh(new THREE.CapsuleGeometry(2.8, 12, 8, 20), bodyMat);
+    const tip = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 1.4, 24), silverMat);
+    tip.position.y = -7.6;
+    const hc = [0, 14.5, 0.6];
+    const head = new THREE.Mesh(new THREE.SphereGeometry(10, 44, 30), bodyMat);
+    head.scale.set(1, 0.9, 0.82);
+    head.position.set(...hc);
+    const grill = onSurface(THREE, new THREE.Mesh(k.disc(2.4, 0.6, 32), meshMat), hc, [-side * 0.75, -0.25, 0.45], 9.3);
+    grill.scale.set(1, 1.7, 1);
+    const dot = onSurface(THREE, new THREE.Mesh(k.disc(1.0, 0.5, 24), meshMat), hc, [side * 0.15, 0.2, 0.96], 8.1);
+    const slit = onSurface(THREE, new THREE.Mesh(k.disc(1.0, 0.4, 24), meshMat), hc, [side * 0.1, 0.92, 0.3], 8.8);
+    slit.scale.set(4.4, 0.9, 1);
+    g.add(stem, tip, head, grill, dot, slit);
+    g.position.set(side * 14.6, trayH + 6.6, 0);
+    g.rotation.set(0, side * 0.4, -side * 0.1);
     return g;
   };
-  arrangeBuds(group, box, CH, bud(-1), bud(1), 14, 13, 0.18);
+  group.add(bud(-1), bud(1));
   return group;
 }
 
