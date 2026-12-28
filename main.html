@@ -1242,11 +1242,12 @@
     </nav>
     <span>© 2026 禾鉅事業</span>
   </div>
-  <!-- CC BY 4.0 授權規定必須標示作者與來源，刪除即違反授權條款 -->
+  <!-- iPhone 18 Pro Max 現在用本站自繪模型（js/rotation-products.js）。
+       若把 main.html 裡 USE_DRAWN_IPHONE 改回 false、改用 models/iphone18.glb，必須把下面這段 CC BY 4.0 標示換回：
+       3D 模型 iPhone 18 Pro Max（https://sketchfab.com/3d-models/iphone-18-pro-max-high-quality-3d-model-5e40716caa274a789de5b17798ee2e78）
+       by Pro Animator（https://sketchfab.com/Riju.mandal），CC BY 4.0，已修改 -->
   <div class="wrap footer-credit">
-    3D 模型 <a href="https://sketchfab.com/3d-models/iphone-18-pro-max-high-quality-3d-model-5e40716caa274a789de5b17798ee2e78" target="_blank" rel="noopener">iPhone 18 Pro Max</a>
-    by <a href="https://sketchfab.com/Riju.mandal" target="_blank" rel="noopener">Pro Animator</a>,
-    <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>，已修改；Galaxy S26 Ultra、Galaxy Z Fold8、OPPO Reno16、Apple Watch Series 12、AirPods 5、Galaxy Buds4 為本站自繪近似造型
+    iPhone 18 Pro Max、Galaxy S26 Ultra、Galaxy Z Fold8、OPPO Reno16、Apple Watch Series 12、AirPods 5、Galaxy Buds4 3D 模型皆為本站自繪近似造型
     <br>本站使用 Google Analytics 等工具統計匿名瀏覽數據（如點擊、停留區塊），用於改善網站內容，不蒐集姓名、電話等個人資料。
   </div>
 </footer>
@@ -1963,7 +1964,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { buildGalaxyS26U } from './js/galaxy-s26u.js';   // S26 Ultra：本站自繪近似造型（js/galaxy-s26u.js）
 // 其他五款（Z Fold8、Reno16、Apple Watch、AirPods 5、Buds4）：本站自繪近似造型，外觀依據寫在 js/rotation-products.js 開頭
-import { buildFold8, buildReno16, buildWatch12, buildAirPods5, buildBuds4 } from './js/rotation-products.js';
+import { buildIPhone18PM, buildFold8, buildReno16, buildWatch12, buildAirPods5, buildBuds4 } from './js/rotation-products.js';
 
 window.__hg3dStarted = true;   // 走到這裡代表 three.js 已從 CDN 載入成功
 /* 3D 模型獨立成檔案：與 main.html 同層的 models/iphone18.glb（約 2.3MB，瀏覽器會快取）
@@ -2110,7 +2111,19 @@ function setReady() {
   window.__hg3dReady = true;
   start();
 }
+/* iPhone 18 Pro Max：改用本站自繪模型（依 Apple 官方圖：整排全寬相機平台、勃根地紅色），不用再下載 2.3MB 的 GLB。
+   要改回原本的 GLB 模型：把 USE_DRAWN_IPHONE 改成 false，並把頁尾的 CC BY 4.0 標示換回（說明在頁尾註解） */
+const USE_DRAWN_IPHONE = true;
 function loadModel() {
+  if (USE_DRAWN_IPHONE) {
+    // 等整段程式都跑完（版面、動畫變數都準備好）再加入，避免在初始化前就呼叫 resize
+    queueMicrotask(() => {
+      addPhone(fitPhone(buildIPhone18PM(THREE), TARGET_H, false, 'iPhone 18 Pro Max'));
+      addOthers();
+      setReady();
+    });
+    return;
+  }
   // 優先使用內嵌資料：不發任何檔案請求，file:// 與伺服器都能用
   if (window.HG_PHONE_GLB) {
     try {

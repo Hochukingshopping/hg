@@ -13,9 +13,13 @@
       Apple 規格頁 46 × 40 × 9.7 mm；錶殼與錶帶組合依好市多台灣商品頁的規格選項。
    4. AirPods 5（無線充電盒版，Apple 官網兩款都有主動降噪）：Apple 規格頁充電盒 46.2 × 50.1 × 21.2 mm、
       耳機 30.2 × 18.3 × 18.1 mm；外型照 Apple 支援頁技術規格的官方產品圖（打開的充電盒＋兩支耳機）。
+   0. iPhone 18 Pro Max 勃根地紅色：Apple 台灣支援頁技術規格 163.4 × 78.0 × 8.75 mm、鋁金屬一體成型設計；
+      外型照該頁官方產品圖：背面上方整排橫跨全寬的相機平台，左邊三顆鏡頭排成三角形（左邊上下兩顆、右邊中間一顆），
+      平台右側是閃光燈與光學雷達；平台下方是一塊內嵌的玻璃背板。
    5. Galaxy Buds4 白色：三星官網 耳機 30.5 × 18.3 × 19.3 mm、充電盒 51 × 51 × 28.3 mm；
       耳機柄是金屬片（白色款為銀色），充電盒上蓋是透明的。 */
 
+export const IPHONE_COLORS = { body: 0x7a2838, plateau: 0x82293b, panel: 0x6c2232 };        // 勃根地紅色
 export const FOLD8_COLORS  = { back: 0x4b4f55, frame: 0x5d6168, hinge: 0x3a3d42 };          // 石墨灰
 export const RENO16_COLORS = { back: 0xf3f3f5, frame: 0xc7cacf, island: 0xe2e3e7 };          // 幻白星球
 export const WATCH_COLORS  = { kase: 0x5c5f64, band: 0x263248 };                             // 太空灰色＋海軍藍色
@@ -78,6 +82,80 @@ function addLens(THREE, k, group, x, y, z, rOuter, ringMat, glassMat, lensMat) {
   const dot = new THREE.Mesh(k.disc(rOuter * 0.15, 0.2), glassMat);
   dot.position.set(x, y, z + 1.45);
   group.add(ring, glass, inner, dot);
+}
+
+/* =====================================================================
+   0. iPhone 18 Pro Max（背面朝鏡頭）勃根地紅色
+   ===================================================================== */
+export function buildIPhone18PM(THREE) {
+  const k = kit(THREE), C = IPHONE_COLORS;
+  const W = 78.0, H = 163.4, D = 8.75, R = 13;
+  const group = new THREE.Group();
+  group.name = 'iPhone18ProMax';
+
+  const bodyMat = k.std(C.body, 0.75, 0.42, 'iP18_body');                       // 鋁金屬機身（霧面）
+  const plateauMat = k.std(C.plateau, 0.75, 0.38, 'iP18_plateau');
+  const panelMat = k.phys(C.panel, 0.1, 0.25, 'iP18_panel', { clearcoat: 1, clearcoatRoughness: 0.2 });   // 玻璃背板
+  const screenMat = k.phys(0x050507, 0, 0.06, 'iP18_screen', { clearcoat: 1 });
+  const ringMat = k.std(0x5a1c29, 0.9, 0.25, 'iP18_ring');
+  const glassMat = k.phys(0x040406, 0, 0.04, 'iP18_lensglass', { clearcoat: 1 });
+  const lensMat = k.phys(0x1a2350, 0.6, 0.12, 'iP18_lens', { clearcoat: 1 });
+  const flashMat = k.std(0xeee6d6, 0, 0.5, 'iP18_flash', { emissive: 0x332f26 });
+  const darkMat = k.std(0x111114, 0.3, 0.5, 'iP18_dark');
+
+  group.add(new THREE.Mesh(k.block(W, H, D, R, 0.9), bodyMat));
+  const zBack = D / 2;
+  const screen = new THREE.Mesh(k.slab(W - 1.6, H - 1.6, R - 0.8, 0.3), screenMat);
+  screen.position.z = -zBack + 0.05;
+  group.add(screen);
+
+  /* 相機平台：橫跨整個寬度，上方兩角跟機身同圓角，下緣是一條直線 */
+  const pH = 45, pD = 1.6, r = R - 0.6, w = W - 1.2;
+  const sh = new THREE.Shape();
+  const x0 = -w / 2, y0 = -pH / 2;
+  sh.moveTo(x0 + 2, y0); sh.lineTo(x0 + w - 2, y0); sh.quadraticCurveTo(x0 + w, y0, x0 + w, y0 + 2);
+  sh.lineTo(x0 + w, y0 + pH - r); sh.quadraticCurveTo(x0 + w, y0 + pH, x0 + w - r, y0 + pH);
+  sh.lineTo(x0 + r, y0 + pH); sh.quadraticCurveTo(x0, y0 + pH, x0, y0 + pH - r);
+  sh.lineTo(x0, y0 + 2); sh.quadraticCurveTo(x0, y0, x0 + 2, y0);
+  const pg = new THREE.ExtrudeGeometry(sh, { depth: pD, curveSegments: 16, bevelEnabled: true, bevelThickness: 0.5, bevelSize: 0.5, bevelSegments: 4 });
+  const plateau = new THREE.Mesh(pg, plateauMat);
+  plateau.position.set(0, H / 2 - 0.6 - pH / 2, zBack - 0.6);
+  group.add(plateau);
+  const zP = zBack - 0.6 + pD + 0.5;
+
+  /* 鏡頭：三角形排列（左上、左下、右中） */
+  const lr = 7.6;
+  const top = H / 2 - 13.5;
+  addLens(THREE, k, group, -W / 2 + 14, top, zP, lr, ringMat, glassMat, lensMat);
+  addLens(THREE, k, group, -W / 2 + 14, top - 18, zP, lr, ringMat, glassMat, lensMat);
+  addLens(THREE, k, group, -W / 2 + 30, top - 9, zP, lr, ringMat, glassMat, lensMat);
+  /* 平台右側：閃光燈、光學雷達、麥克風小孔 */
+  const flash = new THREE.Mesh(k.disc(3.0, 0.5), flashMat);
+  flash.position.set(W / 2 - 12, top, zP + 0.2);
+  const lidar = new THREE.Mesh(k.disc(2.9, 0.5), darkMat);
+  lidar.position.set(W / 2 - 12, top - 18, zP + 0.2);
+  const mic = new THREE.Mesh(k.disc(0.5, 0.4), darkMat);
+  mic.position.set(W / 2 - 12, top - 9, zP + 0.2);
+  group.add(flash, lidar, mic);
+
+  /* 平台下方的玻璃背板（官方圖上顏色略深的一塊） */
+  const panelH = H - pH - 8.5;
+  const panel = new THREE.Mesh(k.slab(W - 9, panelH, 8, 0.3), panelMat);
+  panel.position.set(0, -H / 2 + 4.5 + panelH / 2, zBack + 0.05);
+  group.add(panel);
+
+  /* 側邊按鍵：看螢幕時左側音量＋動作按鈕 → 背面朝鏡頭時在右；側邊按鈕＋相機控制在另一側 */
+  const btn = (side, len, y) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(1.0, len, 2.8), bodyMat);
+    m.position.set(side * (W / 2 + 0.25), y, 0);
+    group.add(m);
+  };
+  btn(1, 8, 52); btn(1, 14, 34); btn(1, 14, 17);
+  btn(-1, 20, 30); btn(-1, 14, -14);
+  const usb = new THREE.Mesh(new THREE.BoxGeometry(8.4, 1.2, 2.6), darkMat);
+  usb.position.set(0, -H / 2 - 0.1, 0);
+  group.add(usb);
+  return group;
 }
 
 /* =====================================================================
