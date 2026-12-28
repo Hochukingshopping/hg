@@ -457,6 +457,18 @@
     }
     .hero.is-ready .hero-disclaimer { opacity: 1; }
     .hero.is-ready .hero-hint { opacity: 1; }
+    /* 3D 旁邊的品名：跟著輪轉切換。桌機放在產品右側（位置由下方 3D 程式依產品位置算好），手機版放在展示區上方置中 */
+    .hero-pname {
+      position: absolute; z-index: 3; pointer-events: none;
+      left: var(--pname-x, 86%); top: 50%; transform: translateY(-50%);
+      max-width: var(--pname-w, 220px);
+      font-size: clamp(15px, 1.35vw, 20px); font-weight: 700; line-height: 1.35; letter-spacing: .02em;
+      color: var(--on-night);
+      padding-left: 12px; border-left: 2px solid var(--accent);
+      opacity: 0; transition: opacity .25s var(--ease);
+    }
+    .hero-pname.on { opacity: 1; }
+    @media print { .hero-pname { display: none; } }
     /* 公司介紹數字 */
     .hero-stats {
       display: flex; flex-wrap: wrap; gap: 20px 36px;   /* 促銷項目多時自動換行 */
@@ -493,6 +505,11 @@
       .hero-glow, .hero-loading { left: 50%; top: calc(var(--stage-h) / 2); }
       .hero-under { left: 50%; top: calc(var(--stage-h) - 30px); bottom: auto; gap: 4px; }
       .hero-disclaimer { font-size: 10px; }
+      .hero-pname {
+        left: 50%; top: 12px; transform: translateX(-50%);
+        max-width: calc(100% - 32px); white-space: nowrap; text-align: center;
+        border-left: 0; padding-left: 0; font-size: 15px;
+      }
       .hero-content { height: auto; padding-top: calc(var(--stage-h) + 36px); padding-bottom: 56px; }
       .hero h1 { font-size: 2.2rem; }
       .hero-stats { gap: 10px; margin-bottom: 24px; }
@@ -1010,6 +1027,7 @@
   <section class="hero" id="hero">
     <div class="hero-glow" aria-hidden="true"></div>
     <canvas class="hero-canvas" id="phoneCanvas" aria-label="iPhone 18 Pro Max、Galaxy S26 Ultra、Galaxy Z Fold8、OPPO Reno16、Apple Watch Series 12、AirPods 5、Galaxy Buds4 3D 模型，七款輪流旋轉展示"></canvas>
+    <div class="hero-pname" id="heroPname" aria-live="polite"></div>
     <div class="hero-loading" aria-hidden="true">載入 3D 中<div class="bar"><i id="loadBar"></i></div></div>
     <div class="hero-vignette" aria-hidden="true"></div>
 
@@ -2017,12 +2035,25 @@ function addPhone(pivot) {
   pivot.visible = phones.length === 0;
   phones.push(pivot);
   rig.add(pivot);
+  if (phones.length === 1) showName();
+}
+/* 品名：換產品時先淡出、換字、再淡入 */
+const pname = document.getElementById('heroPname');
+function showName() {
+  if (!pname) return;
+  const label = phones[current]?.userData.label || '';
+  pname.classList.remove('on');
+  clearTimeout(showName.t);
+  showName.t = setTimeout(() => {
+    pname.textContent = label;
+    if (label) pname.classList.add('on');
+  }, reduceMotion ? 0 : 220);
 }
 /* 把模型置中、縮放後包成 pivot（展示面都朝 +Z）
    h：在場景中的高度；limitW：寬度不超過 MAX_W（手錶、耳機、Fold8 這類比較寬的，
    限制寬度後手機版的版面就不會因為它們而把所有產品縮小） */
 const MAX_W = TARGET_H * 0.48;
-function fitPhone(model, h = TARGET_H, limitW = false) {
+function fitPhone(model, h = TARGET_H, limitW = false, label = '') {
   const box = new THREE.Box3().setFromObject(model);
   const size = box.getSize(new THREE.Vector3());
   const center = box.getCenter(new THREE.Vector3());
@@ -2032,20 +2063,22 @@ function fitPhone(model, h = TARGET_H, limitW = false) {
   let s = h / size.y;
   if (limitW) s = Math.min(s, MAX_W / size.x);
   pivot.scale.setScalar(s);
+  pivot.userData.label = label;   // 顯示在 3D 旁邊的品名
   modelH = TARGET_H;
   modelW = Math.max(modelW, size.x * s);
   return pivot;
 }
-const galaxyPivot = fitPhone(buildGalaxyS26U(THREE));
-/* 其他五款：程式畫的，不用下載檔案；萬一某一款出錯就跳過，不影響其他款 */
+const galaxyPivot = fitPhone(buildGalaxyS26U(THREE), TARGET_H, false, 'Galaxy S26 Ultra');
+/* 其他五款：程式畫的，不用下載檔案；萬一某一款出錯就跳過，不影響其他款
+   第二欄是在場景中的高度（手機是 16）：手錶、耳機約手機的一半，看起來比較自然 */
 const extraPivots = [
-  [buildFold8, 12.2, true],      // Galaxy Z Fold8（摺疊後比一般手機矮、寬）
-  [buildReno16, TARGET_H, true], // OPPO Reno16（含側鍵略寬，限制寬度）
-  [buildWatch12, 15, true],      // Apple Watch Series 12（含整圈錶帶的高度）
-  [buildAirPods5, 13, true],     // AirPods 5（充電盒＋兩支耳機）
-  [buildBuds4, 13, true],        // Galaxy Buds4（充電盒＋兩支耳機）
-].flatMap(([build, h, limitW]) => {
-  try { return [fitPhone(build(THREE), h, limitW)]; }
+  [buildFold8, 12.2, true, 'Galaxy Z Fold8'],                     // 摺疊後比一般手機矮、寬
+  [buildReno16, TARGET_H, true, 'OPPO Reno16 5G'],                // 含側鍵略寬，限制寬度
+  [buildWatch12, 9, true, 'Apple Watch Series 12 GPS 46mm'],     // 含整圈錶帶的高度
+  [buildAirPods5, 8, true, 'AirPods 5 配備無線充電盒'],           // 充電盒＋兩支耳機
+  [buildBuds4, 8, true, 'Galaxy Buds4'],                          // 充電盒＋兩支耳機
+].flatMap(([build, h, limitW, label]) => {
+  try { return [fitPhone(build(THREE), h, limitW, label)]; }
   catch (e) { console.error('[3D] 產品模型建立失敗', build.name, e); return []; }
 });
 function addOthers() {
@@ -2127,7 +2160,7 @@ function onModel(gltf) {
 
   // 置中並縮放到固定高度；此模型背面原本就朝 +Z（朝向鏡頭）
   // 先顯示 iPhone 18，再依序輪到其他六款
-  addPhone(fitPhone(model));
+  addPhone(fitPhone(model, TARGET_H, false, 'iPhone 18 Pro Max'));
   addOthers();
   setReady();
 }
@@ -2148,6 +2181,13 @@ function resize() {
     layout.x = (f - 0.5) * visW;
     layout.y = 0;
     layout.s = Math.min(1.0, (visH * 0.74) / modelH);
+    // 品名放在產品右邊：算出手機右緣在頁面上的位置
+    if (pname) {
+      const right = w / 2 + (layout.x + (MAX_W / 2) * layout.s) * (h / visH);
+      const x = canvas.offsetLeft + right + 28;
+      hero.style.setProperty('--pname-x', `${Math.round(x)}px`);
+      hero.style.setProperty('--pname-w', `${Math.max(110, Math.round((hero.clientWidth || w) - x - 20))}px`);
+    }
   } else {
     // 手機版：canvas 是上方獨立展示區，手機置中
     layout.x = 0;
@@ -2280,6 +2320,7 @@ function switchPhone() {
   phones[current].visible = false;
   current = (current + 1) % phones.length;
   phones[current].visible = true;
+  showName();
   swap.switched = true;
   showT = 0;
 }
