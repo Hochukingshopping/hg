@@ -479,29 +479,6 @@
     }
     .hero-stats .units { display: block; font-size: 13px; color: var(--on-night-2); margin-top: 8px; white-space: nowrap; }
 
-    /* 直式標語：18 現正熱賣中 */
-    .hero-vtag {
-      position: absolute; z-index: 2;
-      /* 至少在左側文字區（最寬 520px）右邊再空約 50px（88px 含直排字一半寬），才不會壓到促銷項目；畫面夠寬時維持在 47% */
-      left: max(47%, calc(max((100vw - 1200px) / 2, 0px) + 24px + 520px + 88px));
-      top: 50%; transform: translate(-50%, -50%);
-      writing-mode: vertical-rl;
-      font-size: clamp(1.6rem, 2.6vw, 2.4rem);
-      font-weight: 900; letter-spacing: .32em;
-      color: rgba(245,245,247,.82);
-      pointer-events: none; user-select: none;
-      opacity: 0; transition: opacity 1s var(--ease) .3s;
-    }
-    .hero.is-ready .hero-vtag { opacity: 1; }
-    .hero-vtag .n {
-      text-combine-upright: all;          /* 18 在直排中保持橫向一格 */
-      -webkit-text-combine: horizontal;
-      color: var(--accent);
-      font-size: 1.5em; letter-spacing: 0;
-      margin-bottom: .35em;
-    }
-    /* 901～1199px：左側文字區與手機之間放不下直排字，避免壓到手機或促銷，先隱藏（≤900 是手機版排版，另有位置） */
-    @media (min-width: 901px) and (max-width: 1199px) { .hero-vtag { display: none; } }
 
     @media (max-width: 900px) {
       /* 手機版：上方固定高度 3D 展示區，下方接文字，不互相覆蓋 */
@@ -516,7 +493,6 @@
       .hero-glow, .hero-loading { left: 50%; top: calc(var(--stage-h) / 2); }
       .hero-under { left: 50%; top: calc(var(--stage-h) - 30px); bottom: auto; gap: 4px; }
       .hero-disclaimer { font-size: 10px; }
-      .hero-vtag { left: 13%; top: calc(var(--stage-h) / 2); font-size: 1.2rem; letter-spacing: .22em; }
       .hero-content { height: auto; padding-top: calc(var(--stage-h) + 36px); padding-bottom: 56px; }
       .hero h1 { font-size: 2.2rem; }
       .hero-stats { gap: 10px; margin-bottom: 24px; }
@@ -1033,7 +1009,7 @@
   <!-- ══ HERO：全螢幕 3D ══ -->
   <section class="hero" id="hero">
     <div class="hero-glow" aria-hidden="true"></div>
-    <canvas class="hero-canvas" id="phoneCanvas" aria-label="iPhone 18 Pro Max 3D 模型，緩慢旋轉展示背面"></canvas>
+    <canvas class="hero-canvas" id="phoneCanvas" aria-label="iPhone 18 Pro Max 與 Galaxy S26 Ultra 3D 模型，兩款輪流旋轉展示背面"></canvas>
     <div class="hero-loading" aria-hidden="true">載入 3D 中<div class="bar"><i id="loadBar"></i></div></div>
     <div class="hero-vignette" aria-hidden="true"></div>
 
@@ -1069,10 +1045,9 @@
       </div>
     </div>
 
-    <div class="hero-vtag" aria-label="iPhone 18 現正熱賣中"><span class="n">18</span>現正熱賣中</div>
     <div class="hero-under">
       <div class="hero-hint" aria-hidden="true"><i class="ph ph-hand-grabbing"></i> 拖曳旋轉</div>
-      <p class="hero-disclaimer">本網站與 Apple Inc. 無任何官方關聯，iPhone 為 Apple Inc. 之註冊商標。</p>
+      <p class="hero-disclaimer">本網站與 Apple Inc.、Samsung 無任何官方關聯，iPhone 為 Apple Inc. 之註冊商標，Galaxy 為 Samsung Electronics 之註冊商標。</p>
     </div>
   </section>
 
@@ -1253,7 +1228,7 @@
   <div class="wrap footer-credit">
     3D 模型 <a href="https://sketchfab.com/3d-models/iphone-18-pro-max-high-quality-3d-model-5e40716caa274a789de5b17798ee2e78" target="_blank" rel="noopener">iPhone 18 Pro Max</a>
     by <a href="https://sketchfab.com/Riju.mandal" target="_blank" rel="noopener">Pro Animator</a>,
-    <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>，已修改
+    <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>，已修改；Galaxy S26 Ultra 為本站自繪近似造型
     <br>本站使用 Google Analytics 等工具統計匿名瀏覽數據（如點擊、停留區塊），用於改善網站內容，不蒐集姓名、電話等個人資料。
   </div>
 </footer>
@@ -1968,6 +1943,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { buildGalaxyS26U } from './js/galaxy-s26u.js';   // S26 Ultra：本站自繪近似造型（js/galaxy-s26u.js）
 
 window.__hg3dStarted = true;   // 走到這裡代表 three.js 已從 CDN 載入成功
 /* 3D 模型獨立成檔案：與 main.html 同層的 models/iphone18.glb（約 2.3MB，瀏覽器會快取）
@@ -2027,6 +2003,33 @@ scene.add(rig);
 const TARGET_H = 16;             // 手機在場景中的高度（單位）
 let modelH = TARGET_H, modelW = TARGET_H * 0.48;
 
+/* ---------- 兩款手機輪流展示 ----------
+   SHOW_SEC：每款停留幾秒；SWAP_SEC：換手機時快速轉一圈的秒數，轉到側面最薄的那一刻換成另一支 */
+const SHOW_SEC = 7, SWAP_SEC = 1.3;
+const phones = [];               // 已準備好的手機（每支是一個 pivot Group）
+let current = 0;                 // 目前顯示第幾支
+let showT = 0;                   // 目前這支已經顯示幾秒
+const swap = { on: false, t: 0, switched: false, prevCos: 1 };
+function addPhone(pivot) {
+  pivot.visible = phones.length === 0;
+  phones.push(pivot);
+  rig.add(pivot);
+}
+/* 把模型置中、縮放到固定高度後包成 pivot（模型背面都朝 +Z） */
+function fitPhone(model) {
+  const box = new THREE.Box3().setFromObject(model);
+  const size = box.getSize(new THREE.Vector3());
+  const center = box.getCenter(new THREE.Vector3());
+  model.position.sub(center);
+  const pivot = new THREE.Group();
+  pivot.add(model);
+  pivot.scale.setScalar(TARGET_H / size.y);
+  modelH = TARGET_H;
+  modelW = Math.max(modelW, size.x * (TARGET_H / size.y));
+  return pivot;
+}
+const galaxyPivot = fitPhone(buildGalaxyS26U(THREE));
+
 const loader = new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder);
 
@@ -2042,6 +2045,14 @@ function showError(msg) {
   const el = hero.querySelector('.hero-loading');
   el.textContent = '3D 載入失敗：' + msg;
   window.hgTrack?.('hero_3d_error', { reason: String(msg).slice(0, 100) });
+  // iPhone 模型讀不到時，至少顯示 S26 Ultra（它是程式畫的，不需要下載檔案）
+  if (!phones.length) { addPhone(galaxyPivot); setReady(); }
+}
+function setReady() {
+  resize();
+  hero.classList.add('is-ready');
+  window.__hg3dReady = true;
+  start();
 }
 function loadModel() {
   // 優先使用內嵌資料：不發任何檔案請求，file:// 與伺服器都能用
@@ -2092,21 +2103,10 @@ function onModel(gltf) {
   drop.forEach(o => o.parent.remove(o));
 
   // 置中並縮放到固定高度；此模型背面原本就朝 +Z（朝向鏡頭）
-  const box = new THREE.Box3().setFromObject(model);
-  const size = box.getSize(new THREE.Vector3());
-  const center = box.getCenter(new THREE.Vector3());
-  model.position.sub(center);
-  const pivot = new THREE.Group();
-  pivot.add(model);
-  pivot.scale.setScalar(TARGET_H / size.y);
-  modelH = TARGET_H;
-  modelW = size.x * (TARGET_H / size.y);
-  rig.add(pivot);
-
-  resize();
-  hero.classList.add('is-ready');
-  window.__hg3dReady = true;
-  start();
+  // 先顯示 iPhone 18，再輪到 S26 Ultra
+  addPhone(fitPhone(model));
+  addPhone(galaxyPivot);
+  setReady();
 }
 loadModel();
 
@@ -2132,7 +2132,7 @@ function resize() {
     layout.s = Math.min((visW * 0.62) / modelW, (visH * 0.84) / modelH);
   }
   camera.updateProjectionMatrix();
-  if (reduceMotion) renderOnce();
+  if (reduceMotion && phones.length) renderOnce();   // 還沒有手機時不畫（原本在減少動態模式下這裡會出錯，3D 出不來）
 }
 new ResizeObserver(resize).observe(hero);
 resize();
@@ -2232,18 +2232,54 @@ function pose(t) {
   pointer.y += (pointer.ty - pointer.y) * ease;
   const autoYaw = reduceMotion ? 0.42 : Math.sin(t * 0.28) * 0.62;
   const autoPitch = reduceMotion ? -0.1 : -0.1 + Math.sin(t * 0.19) * 0.06;
-  rig.rotation.y = autoYaw + pointer.x * 0.12 + drag.yaw;
+  rig.rotation.y = autoYaw + pointer.x * 0.12 + drag.yaw + updateSwap(dt);
   rig.rotation.x = autoPitch + pointer.y * 0.06 + drag.pitch;
   rig.rotation.z = reduceMotion ? 0.04 : 0.04 + Math.sin(t * 0.23) * 0.02;
   rig.position.set(layout.x, layout.y + (reduceMotion ? 0 : Math.sin(t * 0.6) * 0.18), 0);
-  rig.scale.setScalar(layout.s);
+  rig.scale.setScalar(layout.s * (swap.on ? 1 - 0.12 * Math.sin(Math.PI * swap.t / SWAP_SEC) : 1));
   rimCyan.position.set(-9 + Math.sin(t * 0.35) * 3, 4, -8);  // 輪廓光緩慢移動，反光沿邊緣流動
 }
+/* 換手機：停留 SHOW_SEC 秒後快速轉一圈（拖曳中不換）。回傳要加上的旋轉角度 */
+function updateSwap(dt) {
+  if (phones.length < 2 || reduceMotion) return 0;   // 減少動態模式改由下面的計時器直接換，不轉圈
+  if (!swap.on) {
+    if (!drag.active) showT += dt;
+    if (showT < SHOW_SEC || drag.active) return 0;
+    Object.assign(swap, { on: true, t: 0, switched: false, prevCos: Math.cos(rig.rotation.y) });
+  }
+  swap.t = Math.min(SWAP_SEC, swap.t + dt);
+  const k = swap.t / SWAP_SEC;
+  const spin = (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2) * Math.PI * 2;   // 慢→快→慢
+  if (k >= 1) { swap.on = false; showT = 0; if (!swap.switched) switchPhone(); return 0; }
+  return spin;
+}
+function switchPhone() {
+  phones[current].visible = false;
+  current = (current + 1) % phones.length;
+  phones[current].visible = true;
+  swap.switched = true;
+  showT = 0;
+}
+/* 轉到側面（背面法線跟鏡頭垂直）那一刻換手機，看起來就像同一支轉過去變成另一支 */
+function checkSwapEdge() {
+  if (!swap.on || swap.switched) return;
+  const c = Math.cos(rig.rotation.y);
+  if (Math.sign(c) !== Math.sign(swap.prevCos)) switchPhone();
+  swap.prevCos = c;
+}
+/* 減少動態模式：平常沒有動畫迴圈，用計時器每 SHOW_SEC 秒換一次 */
+if (reduceMotion) setInterval(() => {
+  if (phones.length < 2 || document.hidden || !visible) return;
+  switchPhone();
+  renderOnce();
+}, SHOW_SEC * 1000);
+
 /* 動畫時間只在有畫的時候累加：暫停後恢復，手機會從原本的角度接著轉，不會突然跳一大段 */
 let animT = 0;
 function renderOnce() {
   animT += Math.min(clock.getDelta(), 0.1);
   pose(animT);
+  checkSwapEdge();
   renderer.render(scene, camera);
 }
 
@@ -2258,7 +2294,7 @@ let running = false, visible = true, lastFrame = 0, idlePaused = false;
 let lastInteract = performance.now();
 function loop(now) {
   if (!running) return;
-  const active = drag.active || !springSettled();
+  const active = drag.active || !springSettled() || swap.on;   // 換手機轉圈中也全速，轉起來才順
   if (!active && now - lastInteract > IDLE_PAUSE_MS) {   // 太久沒操作：停在目前角度
     running = false; idlePaused = true; return;
   }
